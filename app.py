@@ -4,10 +4,10 @@ from PIL import Image, ImageOps
 import numpy as np
 
 # Page configuration
-st.set_page_config(page_title="AI Pattern Recognition App", layout="centered")
+st.set_page_config(page_title="FE7: Tomato Disease Classifier", layout="centered")
 
-st.title("AI Binary Classification App")
-st.write("Upload an image to perform instant pattern recognition.")
+st.title("FE7 - Tomato Leaf Mold vs. Septoria Leaf Spot")
+st.write("Upload a tomato leaf image to identify the disease type.")
 
 # Load model
 @st.cache_resource
@@ -17,7 +17,7 @@ def load_trained_model():
 model = load_trained_model()
 
 # Image file uploader
-uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "jpeg", "png"])
+uploaded_file = st.file_uploader("Choose a leaf image...", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
     image = Image.open(uploaded_file).convert("RGB")
@@ -29,11 +29,13 @@ if uploaded_file is not None:
     img_array = np.asarray(image_resized)
     img_reshape = np.expand_dims(img_array, axis=0)
     
-    # Inference
+    # Run inference
     prediction = model.predict(img_reshape)[0][0]
     
-    # Threshold classification (Adjust label names according to your dataset order)
+    # Map binary output to class names (Class 0 vs Class 1)
     if prediction >= 0.5:
-        st.error(f"Prediction: Class B (Confidence: {prediction * 100:.2f}%)")
+        confidence = prediction * 100
+        st.error(f"Prediction: **Tomato Septoria Leaf Spot** (Confidence: {confidence:.2f}%)")
     else:
-        st.success(f"Prediction: Class A (Confidence: {(1 - prediction) * 100:.2f}%)")
+        confidence = (1 - prediction) * 100
+        st.success(f"Prediction: **Tomato Leaf Mold** (Confidence: {confidence:.2f}%)")
